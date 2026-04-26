@@ -1,0 +1,120 @@
+1.  org.apache.maven.plugin
+    maven-surefire-plugin                    7.5.1 , 3.2.5
+
+
+
+3. from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def hello():
+    return "Hello from App 1!"
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+
+
+FROM python:3.9-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install -r requirements.txt
+
+COPY app.py .
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
+
+
+import requests
+
+response = requests.get("http://app1:5000/")
+print("Response from App 1:", response.text)
+
+version: '3.9'
+
+services:
+  app1:
+    build: ./app1
+    container_name: app1
+    ports:
+      - "5000:5000"
+
+  app2:
+    build: ./app2
+    depends_on:
+      - app1
+
+docker build -t pg3 .
+docker run -p 8093:5000 pg3
+docker login -u lavanya0306
+docker tag pg3 lavanya0306/pg3
+docker push lavanya0306/pg3
+docker-compose up --build
+
+
+
+4  minikube start
+   kubectl run nginx-pod --image=nginx-port = 80
+   kubectl get pods
+   kubectl expose pod nginx-pod --type=Nodeport --port=80
+   kubectl get services
+   kubectl port-forward pod/nginx-pod 9090:80
+
+
+   minikube start
+   kubectl create deployment flask-deploy --image=lavanya0306/pg3
+   kubectl get pods
+   kubectl expose deployment flask-deploy --type=Nodeport --port:5000
+   kubectl port-forward service /flask-deploy 5000:5000
+   kubectl scale deployment flask-deploy --replicas=3
+
+   5.. provider "aws" {
+  region = "us-west-2"
+}
+
+resource "aws_instance" "ec2_machine" {
+  ami           = "ami-07b0c09aab6e66ee9"
+  instance_type = "t2.micro"
+
+  # count = 4
+
+  tags = {
+    Name = "Terra EC2"
+  }
+}
+
+provider "aws" {
+  region = "us-west-2"
+  profile = "terraform"
+}
+
+resource "aws_instance" "ec2_machine" {
+  ami           = "ami-07b0c09aab6e66ee9"
+  instance_type = "t2.micro"
+  count         = 4
+
+  tags = {
+    Name = "Terra EC2"
+  }
+}
+
+resource "aws_s3_bucket" "demo_bucket" {
+  bucket = "lavanya-terraform-bucket-2026-002"
+
+  tags = {
+    Name = "upload-demo"
+  }
+}
+
+resource "aws_s3_bucket_object" "text_file" {
+  bucket = aws_s3_bucket.demo_bucket.bucket
+  key    = "sample.txt"
+  source = "./sample.txt"
+}
+
+aws configue --profile terraform
